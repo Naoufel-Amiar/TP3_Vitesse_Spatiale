@@ -7,6 +7,11 @@
 #ifndef GRAPH_H
 #define GRAPH_H
 
+struct ResultatChemin {
+    bool existe = false;       // true si une route a été trouvée
+    double poidsTotal = 0.0;   // dist[arrivee] (distance totale ou coût total)
+    std::vector<int> chemin;   // les indices des sommets dans l'ordre (depart -> arrivee)
+};
 
 class Graph {
 private:
@@ -17,6 +22,7 @@ private:
 public:    
     Graph(std::vector<Planetes> planeteListFull);
     void AfficherMatAdj();
+    ResultatChemin Dijkstra(int depart, int arrivee);
 
 
 };
