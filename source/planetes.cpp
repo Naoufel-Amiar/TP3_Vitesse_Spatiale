@@ -25,3 +25,7 @@ int Planetes::GetY() const {
 float Planetes::FuelPrice() const {
     return FuelPrice_;
 }
+
+string Planetes::GetName() const {
+    return Name_;
+}

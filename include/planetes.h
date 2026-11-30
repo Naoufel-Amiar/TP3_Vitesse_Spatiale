@@ -19,6 +19,7 @@ public:
     int GetX() const;
     int GetY() const;
     float FuelPrice() const;
+    std::string GetName() const;
 };
 
 #endif

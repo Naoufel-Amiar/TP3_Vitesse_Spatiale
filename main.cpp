@@ -7,6 +7,9 @@
 #include "planetes.h"
 #include "graph.h"
 
+
+using namespace std;
+
 int main()
 {
     try
@@ -41,8 +44,17 @@ int main()
 
 
         std::cout << "Affichage de la matrice d'adjacence : " << std::endl;
+
         Graph graph(planetes);
         graph.AfficherMatAdj();
+
+
+        cout << "GENERATION FICHIER" << endl;
+        graph.Masque_Dist(vaisseaux[6]);
+        ResultatChemin resultat = graph.Dijkstra(0, 18);
+        graph.Pathfile(resultat);
+
+        
 
         // ==================== RESULTAT ====================
 
@@ -54,6 +66,7 @@ int main()
         std::cerr << "ERREUR : " << erreur.what() << std::endl;
         return 1;
     }
-
     return 0;
+
+
 }

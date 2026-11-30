@@ -2,6 +2,7 @@
 #include <string>
 #include <vector>
 #include "planetes.h"
+#include "vaisseaux.h"
 
 
 #ifndef GRAPH_H
@@ -17,13 +18,15 @@ class Graph {
 private:
     std::vector<Planetes> PlanetesList_; // Liste des planètes
     std::vector<std::vector<int>> Matrix_; // Matrice d'adjacence
+    std::vector<std::vector<double>> Mask; // Masque de distances
     int n;
 
 public:    
     Graph(std::vector<Planetes> planeteListFull);
     void AfficherMatAdj();
     ResultatChemin Dijkstra(int depart, int arrivee);
-
+    void Pathfile (ResultatChemin resultat);
+    void Masque_Dist(Vaisseau Vaisseau);
 
 };
 

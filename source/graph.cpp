@@ -3,6 +3,7 @@
 #include <vector>
 #include <cmath>
 #include <algorithm>
+#include <fstream>
 #include "../include/graph.h"
 
 
@@ -18,6 +19,12 @@ Graph::Graph(std::vector<Planetes> planeteListFull) {
             Matrix_.at(i).at(j) = sqrt(pow(PlanetesList_.at(i).GetX() - PlanetesList_.at(j).GetX(), 2) + pow(PlanetesList_.at(i).GetY() - PlanetesList_.at(j).GetY(), 2));
         }
     }
+    Mask.assign(n, std::vector<double>(n, -1));
+    for (int i = 0; i < n ; i++){
+        for(int j = 0; j < n ; j++){
+            Mask.at(i).at(j) = Matrix_.at(i).at(j);
+        }
+    }
 }
 
 void Graph::AfficherMatAdj(){
@@ -26,6 +33,16 @@ void Graph::AfficherMatAdj(){
             std::cout << Matrix_.at(i).at(j) << " ";
         }
         std::cout << std::endl;
+    }
+}
+
+void Graph::Masque_Dist(Vaisseau Vaisseau){
+    for (int i = 0; i < PlanetesList_.size(); i++) {
+        for (int j = 0; j < PlanetesList_.size(); j++ ){
+            if (Vaisseau.getCapacite() < Matrix_.at(i).at(j)) {
+                Mask.at(i).at(j) = INFINITY;
+            }
+        }
     }
 }
 
@@ -57,8 +74,8 @@ ResultatChemin Graph::Dijkstra(int depart, int arrivee) {
         visited[u] = true;
 
         for (int i = 0; i < n; i++) {
-            if (!visited[i] && Matrix_[u][i] != -1){
-                NewDist = dist[u] + Matrix_[u][i];
+            if (!visited[i] && Mask[u][i] != -1){
+                NewDist = dist[u] + Mask[u][i];
 
                 if (NewDist < dist[i]) {
                     dist[i] = NewDist;
@@ -78,5 +95,36 @@ ResultatChemin Graph::Dijkstra(int depart, int arrivee) {
         std::reverse(resultat.chemin.begin(), resultat.chemin.end());
     }
     return resultat;
+}
+
+void Graph::Pathfile (ResultatChemin resultat){
+    ofstream File("../Visualisation/chemin.txt");
+
+    if (!File.is_open()){
+        cout << "Erreur lors de l'ouverture du fichier." << endl;
+        return;
+    }
+
+    if (!resultat.existe) {
+        cout << "pas de route trouvee" << endl;
+        return;
+    }
+
+
+    File << "ROUTE 2" << endl;
+    File << "PLANETES Planetes_20_nation.txt" << endl;
+    File << "VAISSEAU VITT-MOD-Z 150" << endl;
+    File << "DEPART " << PlanetesList_.at(resultat.chemin[0]).GetName() << endl;
+    File << "ARRIVEE " << PlanetesList_.at(resultat.chemin.back()).GetName() << endl;
+    File << "CHEMIN "<< resultat.chemin.size() << endl;
+    for (int i = 0 ; i < resultat.chemin.size() ; i++){
+        File << PlanetesList_.at(resultat.chemin[i]).GetName() << " 0.00 0.00"<< endl;
+    }
+    File << "TOTAL " << resultat.poidsTotal << " 0 " << resultat.chemin.size() <<endl;
+    
+
+
+
+
 }
 
