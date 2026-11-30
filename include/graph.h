@@ -20,6 +20,7 @@ private:
     std::vector<std::vector<int>> Matrix_; // Matrice d'adjacence
     std::vector<std::vector<double>> Mask; // Masque de distances
     int n;
+    Vaisseau vaisseau;          // le vaisseau utilisé pour le chemin
 
 public:    
     Graph(std::vector<Planetes> planeteListFull);

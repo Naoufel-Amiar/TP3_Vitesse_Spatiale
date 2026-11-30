@@ -44,6 +44,7 @@ void Graph::Masque_Dist(Vaisseau Vaisseau){
             }
         }
     }
+    vaisseau = Vaisseau;
 }
 
 ResultatChemin Graph::Dijkstra(int depart, int arrivee) {
@@ -113,7 +114,7 @@ void Graph::Pathfile (ResultatChemin resultat){
 
     File << "ROUTE 2" << endl;
     File << "PLANETES Planetes_20_nation.txt" << endl;
-    File << "VAISSEAU VITT-MOD-Z 150" << endl;
+    File << "VAISSEAU " << vaisseau.getModele() << " " << vaisseau.getCapacite() << endl;
     File << "DEPART " << PlanetesList_.at(resultat.chemin[0]).GetName() << endl;
     File << "ARRIVEE " << PlanetesList_.at(resultat.chemin.back()).GetName() << endl;
     File << "CHEMIN "<< resultat.chemin.size() << endl;
