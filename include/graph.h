@@ -21,6 +21,8 @@ private:
     std::vector<std::vector<double>> Mask; // Masque de distances
     int n;
     Vaisseau vaisseau;          // le vaisseau utilisé pour le chemin
+    int depart;
+    int arivee;
 
 public:    
     Graph(std::vector<Planetes> planeteListFull);
@@ -28,6 +30,7 @@ public:
     ResultatChemin Dijkstra(int depart, int arrivee);
     void Pathfile (ResultatChemin resultat);
     void Masque_Dist(Vaisseau Vaisseau);
+    void Masque_Cout(Vaisseau Vaisseau);
 
 };
 

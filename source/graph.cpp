@@ -4,6 +4,7 @@
 #include <cmath>
 #include <algorithm>
 #include <fstream>
+#include <iomanip>
 #include "../include/graph.h"
 
 
@@ -37,18 +38,36 @@ void Graph::AfficherMatAdj(){
 }
 
 void Graph::Masque_Dist(Vaisseau Vaisseau){
-    for (int i = 0; i < PlanetesList_.size(); i++) {
-        for (int j = 0; j < PlanetesList_.size(); j++ ){
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++ ){
             if (Vaisseau.getCapacite() < Matrix_.at(i).at(j)) {
                 Mask.at(i).at(j) = INFINITY;
+            }
+            else {
+                Mask.at(i).at(j) = Matrix_.at(i).at(j);
             }
         }
     }
     vaisseau = Vaisseau;
 }
 
+void Graph::Masque_Cout(Vaisseau Vaisseau){
+    for (int i = 0; i < n ; i++){
+        for (int j = 0; j < n ; j++){
+            if (Vaisseau.getCapacite() < Matrix_.at(i).at(j)){
+                Mask.at(i).at(j) = INFINITY;
+            }
+            else{
+                Mask.at(i).at(j) = Matrix_.at(i).at(j) * PlanetesList_.at(i).FuelPrice();
+            }
+        }
+    }
+}
+
 ResultatChemin Graph::Dijkstra(int depart, int arrivee) {
     //init
+    this->depart = depart;
+    this->arivee = arrivee;
     vector<double> dist;
     dist.assign(n, INFINITY);
     dist[depart] = 0;
@@ -75,7 +94,7 @@ ResultatChemin Graph::Dijkstra(int depart, int arrivee) {
         visited[u] = true;
 
         for (int i = 0; i < n; i++) {
-            if (!visited[i] && Mask[u][i] != -1){
+            if (!visited[i] && Mask[u][i] != INFINITY){
                 NewDist = dist[u] + Mask[u][i];
 
                 if (NewDist < dist[i]) {
@@ -101,31 +120,49 @@ ResultatChemin Graph::Dijkstra(int depart, int arrivee) {
 void Graph::Pathfile (ResultatChemin resultat){
     ofstream File("../Visualisation/chemin.txt");
 
+    File << fixed << setprecision(2);
+
     if (!File.is_open()){
         cout << "Erreur lors de l'ouverture du fichier." << endl;
         return;
     }
 
+    File << "ROUTE 2" << endl;
+    File << "PLANETES Planetes_20_nations.txt" << endl;
+    File << "VAISSEAU " << vaisseau.getModele() << " " << vaisseau.getCapacite() << endl;
+    File << "DEPART " << PlanetesList_.at(this->depart).GetName() << endl;
+    File << "ARRIVEE " << PlanetesList_.at(this->arivee).GetName() << endl;
+
+
+
     if (!resultat.existe) {
         cout << "pas de route trouvee" << endl;
+        File << "CHEMIN 0" << endl;
+        File << "TOTAL " << "0 0 0" <<endl;
         return;
     }
 
 
-    File << "ROUTE 2" << endl;
-    File << "PLANETES Planetes_20_nation.txt" << endl;
-    File << "VAISSEAU " << vaisseau.getModele() << " " << vaisseau.getCapacite() << endl;
-    File << "DEPART " << PlanetesList_.at(resultat.chemin[0]).GetName() << endl;
-    File << "ARRIVEE " << PlanetesList_.at(resultat.chemin.back()).GetName() << endl;
     File << "CHEMIN "<< resultat.chemin.size() << endl;
+    double Fuel = 0.0;
     for (int i = 0 ; i < resultat.chemin.size() ; i++){
-        File << PlanetesList_.at(resultat.chemin[i]).GetName() << " 0.00 0.00"<< endl;
+        double distance = 0.0;
+        if (i <= 0){
+            distance = 0.0;
+            File << PlanetesList_.at(resultat.chemin[i]).GetName() << " " << distance << " 0.00" << endl;
+        }
+        else{
+            distance = Matrix_.at(resultat.chemin[i]).at(resultat.chemin[i-1]);
+            Fuel = Fuel + distance * PlanetesList_.at(resultat.chemin[i-1]).FuelPrice();
+            File << PlanetesList_.at(resultat.chemin[i]).GetName() << " " << distance << " " << distance * PlanetesList_.at(resultat.chemin[i-1]).FuelPrice() << endl;
+        }
     }
-    File << "TOTAL " << resultat.poidsTotal << " 0 " << resultat.chemin.size() <<endl;
-    
-
-
-
+    if (resultat.chemin.size() >= 2) {
+        File << "TOTAL " << resultat.poidsTotal << " " << Fuel << " " << resultat.chemin.size() - 2 <<endl;
+    }
+    else {
+        File << "TOTAL " << resultat.poidsTotal << " " << Fuel << " 0" <<endl;
+    }
 
 }
 
