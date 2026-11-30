@@ -1,51 +1,30 @@
-#include <iostream>
-#include <vector>
 #include <exception>
+#include <iostream>
 
-#include "chargement.h"
-#include "vaisseaux.h"
-#include "planetes.h"
+#include "TransTerminal.h"
 
-int main()
+int main(int argc, char* argv[])
 {
+    if (argc != 2)
+    {
+        std::cerr << "Utilisation : "
+                  << argv[0]
+                  << " <fichier_transactions>\n";
+
+        return 1;
+    }
+
     try
     {
-        // ==================== VAISSEAUX ====================
+        TransTerminal terminal;
 
-        std::cout << "===== CHARGEMENT DES VAISSEAUX ====="
-                  << std::endl;
-
-        std::vector<Vaisseau> vaisseaux =
-            Chargement::chargerVaisseaux("../data/VAISSEAUX.txt");
-
-        std::cout << "Nombre de vaisseaux charges : "
-                  << vaisseaux.size() << std::endl;
-
-        for (const Vaisseau& vaisseau : vaisseaux)
-        {
-            vaisseau.afficher();
-            std::cout << "--------------------" << std::endl;
-        }
-
-        // ==================== PLANETES ====================
-
-        std::cout << "\n===== CHARGEMENT DES PLANETES ====="
-                  << std::endl;
-
-        std::vector<Planetes> planetes =
-            Chargement::chargerPlanetes("../data/PLANETES.txt");
-
-        std::cout << "Nombre de planetes chargees : "
-                  << planetes.size() << std::endl;
-
-        // ==================== RESULTAT ====================
-
-        std::cout << "\nChargement termine avec succes."
-                  << std::endl;
+        terminal.executer(argv[1]);
     }
     catch (const std::exception& erreur)
     {
-        std::cerr << "ERREUR : " << erreur.what() << std::endl;
+        std::cerr << "Erreur fatale : "
+                  << erreur.what() << '\n';
+
         return 1;
     }
 

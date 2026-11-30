@@ -1,0 +1,8 @@
+#P ../data/PLANETES.txt
+#V ../data/VAISSEAUX.txt
+?1 Anaconda Manitoba Texas
+?2 Asp-Explorer Saskatchewan Manitoba
+/ Canada USA
+?3 Anaconda Texas Saskatchewan route_cout.txt
+!S Anaconda secteurs.txt
+&
