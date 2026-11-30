@@ -1,69 +1,30 @@
-#include <iostream>
-#include <vector>
 #include <exception>
+#include <iostream>
 
-#include "chargement.h"
-#include "vaisseaux.h"
-#include "planetes.h"
-#include "graph.h"
+#include "TransTerminal.h"
 
-
-using namespace std;
-
-int main()
+int main(int argc, char* argv[])
 {
+    if (argc != 2)
+    {
+        std::cerr << "Utilisation : "
+                  << argv[0]
+                  << " <fichier_transactions>\n";
+
+        return 1;
+    }
+
     try
     {
-        // ==================== VAISSEAUX ====================
+        TransTerminal terminal;
 
-        std::cout << "===== CHARGEMENT DES VAISSEAUX ====="
-                  << std::endl;
-
-        std::vector<Vaisseau> vaisseaux =
-            Chargement::chargerVaisseaux("../data/VAISSEAUX.txt");
-
-        std::cout << "Nombre de vaisseaux charges : "
-                  << vaisseaux.size() << std::endl;
-
-        for (const Vaisseau& vaisseau : vaisseaux)
-        {
-            vaisseau.afficher();
-            std::cout << "--------------------" << std::endl;
-        }
-
-        // ==================== PLANETES ====================
-
-        std::cout << "\n===== CHARGEMENT DES PLANETES ====="
-                  << std::endl;
-
-        std::vector<Planetes> planetes =
-            Chargement::chargerPlanetes("../data/PLANETES.txt");
-
-        std::cout << "Nombre de planetes chargees : "
-                  << planetes.size() << std::endl;
-
-
-        std::cout << "Affichage de la matrice d'adjacence : " << std::endl;
-
-        Graph graph(planetes);
-        graph.AfficherMatAdj();
-
-
-        cout << "GENERATION FICHIER" << endl;
-        graph.Masque_Dist(vaisseaux[6]);
-        ResultatChemin resultat = graph.Dijkstra(0, 18);
-        graph.Pathfile(resultat);
-
-        
-
-        // ==================== RESULTAT ====================
-
-        std::cout << "\nChargement termine avec succes."
-                  << std::endl;
+        terminal.executer(argv[1]);
     }
     catch (const std::exception& erreur)
     {
-        std::cerr << "ERREUR : " << erreur.what() << std::endl;
+        std::cerr << "Erreur fatale : "
+                  << erreur.what() << '\n';
+
         return 1;
     }
     return 0;

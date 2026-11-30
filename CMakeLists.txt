@@ -14,6 +14,7 @@ add_executable(TP3_Vitesse_Spatiale
     source/planetes.cpp
     source/chargement.cpp
     source/graph.cpp
+    source/TransTerminal.cpp
 )
 
 # Dossier des fichiers d'en-tete
