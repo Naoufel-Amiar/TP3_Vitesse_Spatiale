@@ -21,3 +21,7 @@ int Planetes::GetX() const {
 int Planetes::GetY() const {
     return y_;
 }
+
+float Planetes::FuelPrice() const {
+    return FuelPrice_;
+}
