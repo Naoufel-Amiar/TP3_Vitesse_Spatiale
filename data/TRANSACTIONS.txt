@@ -1,8 +1,10 @@
 #P ../data/PLANETES.txt
 #V ../data/VAISSEAUX.txt
-?1 Anaconda Manitoba Texas
-?2 Asp-Explorer Saskatchewan Manitoba
-/ Canada USA
-?3 Anaconda Texas Saskatchewan route_cout.txt
-!S Anaconda secteurs.txt
+?1 Anaconda Delta_1 Omega_6
+?2 Asp-Explorer Delta_1 Sigma_9 route_distance.txt
+?3 Anaconda Delta_1 Omega_6 route_cout.txt
+!S Anaconda secteurs_avant.txt
+/ Delta Omega
+?2 Asp-Explorer Delta_1 Omega_6 route_conflit.txt
+!S Anaconda secteurs_apres.txt
 &
