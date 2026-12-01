@@ -31,6 +31,7 @@ public:
     void Pathfile (ResultatChemin resultat);
     void Masque_Dist(Vaisseau Vaisseau);
     void Masque_Cout(Vaisseau Vaisseau);
+    void Masque_Conflit(int conflit);
 
 };
 

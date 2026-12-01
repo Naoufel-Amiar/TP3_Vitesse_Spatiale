@@ -65,6 +65,18 @@ void Graph::Masque_Cout(Vaisseau Vaisseau){
     vaisseau = Vaisseau;
 }
 
+void Graph::Masque_Conflit(int conflit) {
+
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            if ((Mask.at(i).at(j) != INFINITY) && (conflit == i xor conflit == j)) {
+                Mask.at(i).at(j) = INFINITY;
+            } 
+        }
+    }
+}
+
+
 ResultatChemin Graph::Dijkstra(int depart, int arrivee) {
     //init
     this->depart = depart;
