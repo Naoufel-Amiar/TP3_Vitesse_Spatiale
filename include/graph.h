@@ -18,7 +18,7 @@ class Graph {
 private:
     std::vector<Planetes> PlanetesList_; // Liste des planètes
     std::vector<std::vector<double>> Matrix_; // Matrice d'adjacence
-    std::vector<std::vector<double>> Mask; // Masque de distances
+    std::vector<std::vector<double>> Mask; // Masque
     int n;
     Vaisseau vaisseau;          // le vaisseau utilisé pour le chemin
     int depart;
