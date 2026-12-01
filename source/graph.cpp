@@ -62,6 +62,7 @@ void Graph::Masque_Cout(Vaisseau Vaisseau){
             }
         }
     }
+    vaisseau = Vaisseau;
 }
 
 ResultatChemin Graph::Dijkstra(int depart, int arrivee) {
