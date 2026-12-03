@@ -65,13 +65,27 @@ void Graph::Masque_Cout(Vaisseau Vaisseau){
     vaisseau = Vaisseau;
 }
 
-void Graph::Masque_Conflit(int conflit) {
-
+void Graph::Masque_Conflit(
+    const std::string& nation1,
+    const std::string& nation2
+) {
     for (int i = 0; i < n; i++) {
+
         for (int j = 0; j < n; j++) {
-            if ((Mask.at(i).at(j) != INFINITY) && (conflit == i xor conflit == j)) {
+
+            std::string nationI =
+                PlanetesList_.at(i).GetNation();
+
+            std::string nationJ =
+                PlanetesList_.at(j).GetNation();
+
+            if (
+                (nationI == nation1 && nationJ == nation2)
+                ||
+                (nationI == nation2 && nationJ == nation1)
+            ) {
                 Mask.at(i).at(j) = INFINITY;
-            } 
+            }
         }
     }
 }

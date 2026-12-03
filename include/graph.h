@@ -31,7 +31,7 @@ public:
     void Pathfile (ResultatChemin resultat);
     void Masque_Dist(Vaisseau Vaisseau);
     void Masque_Cout(Vaisseau Vaisseau);
-    void Masque_Conflit(int conflit);
+    void Masque_Conflit(const std::string& nation1, const std::string& nation2);
 
 };
 

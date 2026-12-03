@@ -2,10 +2,9 @@
 #include <string>
 #include "../include/planetes.h"
 
-
 using namespace std;
 
-Planetes::Planetes(string name, int x, int y, int population, string nation, float fuelPrice) {
+Planetes::Planetes(string name, double x, double y, long long population, string nation, double fuelPrice) {
     Name_ = name;
     x_ = x;
     y_ = y;
@@ -14,18 +13,36 @@ Planetes::Planetes(string name, int x, int y, int population, string nation, flo
     FuelPrice_ = fuelPrice;
 }
 
-int Planetes::GetX() const {
+double Planetes::GetX() const {
     return x_;
 }
 
-int Planetes::GetY() const {
+double Planetes::GetY() const {
     return y_;
 }
 
-float Planetes::FuelPrice() const {
+double Planetes::FuelPrice() const {
     return FuelPrice_;
 }
 
 string Planetes::GetName() const {
     return Name_;
+}
+
+string Planetes::GetNation() const {
+    return Nation_;
+}
+
+long long Planetes::GetPopulation() const {
+    return population_;
+}
+
+void Planetes::afficher() const {
+
+    cout << "Nom : " << Name_ << endl;
+    cout << "Position X : " << x_ << endl;
+    cout << "Position Y : " << y_ << endl;
+    cout << "Population : " << population_ << endl;
+    cout << "Nation : " << Nation_ << endl;
+    cout << "Prix carburant : " << FuelPrice_ << endl;
 }
