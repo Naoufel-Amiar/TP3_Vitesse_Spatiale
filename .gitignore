@@ -9,6 +9,9 @@ cmake_install.cmake
 Makefile
 compile_commands.json
 
+# Dossier Resultat
+Resultat/
+
 # Executables et fichiers objets
 *.exe
 *.o
