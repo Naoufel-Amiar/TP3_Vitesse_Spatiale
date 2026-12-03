@@ -246,7 +246,7 @@ void TransTerminal::commandeVerifierRoute(
     // l'algorithme sera disponible dans Graph.
 
     bool existe =
-        graph_->Dijkstra(depart, arrivee).existe;
+        graph_->DFS(depart, arrivee).existe;
 
     if (existe)
     {
