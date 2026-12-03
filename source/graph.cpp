@@ -144,6 +144,36 @@ ResultatChemin Graph::Dijkstra(int depart, int arrivee) {
     return resultat;
 }
 
+ResultatChemin Graph::DFS(int arrivee, int depart){
+    this->depart = depart;
+    this->arivee = arrivee;
+    int current;
+    vector<bool> visited(n, false);
+    ResultatChemin resultat;
+    resultat.existe = false;
+    std::vector<int> pile;
+    pile.push_back(depart);
+    visited[depart] = true;
+
+    while (!pile.empty()){
+        current = pile.back();
+        pile.pop_back();
+        if (current == arrivee){
+            resultat.existe = true;
+            break;
+        }
+        for(int i = 0; i < n ; i++){
+            if (!visited[i] && Mask[current][i] != INFINITY){
+                pile.push_back(i);
+                visited[i] = true;
+                resultat.chemin.push_back(i);
+            }
+        } 
+
+    }
+    return resultat;
+}
+
 void Graph::Pathfile (ResultatChemin resultat){
     ofstream File("../Visualisation/chemin.txt");
 
