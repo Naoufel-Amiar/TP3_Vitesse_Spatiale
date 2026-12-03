@@ -1,306 +1,210 @@
 # TP3 - Vitesse Spatiale
 
-## 1. Présentation du projet
+**Université du Québec à Chicoutimi (UQAC)**  
+**Cours :** 8INF259 - Structures de données  
+**Session :** Automne 2026
 
-Ce projet est réalisé dans le cadre du cours de Structures de données (8INF259) à l'Université du Québec à Chicoutimi (UQAC).
-
-L'objectif est de développer un programme en C++ permettant de modéliser un système stellaire sous la forme d'un graphe et de calculer différents itinéraires entre les planètes.
-
-Le programme prend en compte :
-
-- Les coordonnées des planètes.
-- Les nations auxquelles appartiennent les planètes.
-- Le prix du carburant sur chaque planète.
-- La capacité de carburant des vaisseaux.
-- Les conflits entre les nations.
-- L'optimisation des trajets selon la distance ou le coût.
-
-## 2. Auteurs
+## 1. Auteurs
 
 - Naoufel Amiar
-- Thomas
+- Thomas Vidil
 
-## 3. Architecture du projet
+## 2. Présentation du projet
 
-```text
-TP3_Vitesse_Spatiale/
-├── data/
-│   ├── PLANETES.txt
-│   ├── VAISSEAUX.txt
-│   └── TRANSACTIONS.txt
-├── include/
-│   ├── chargement.h
-│   ├── graph.h
-│   ├── planetes.h
-│   ├── TransTerminal.h
-│   └── vaisseaux.h
-├── source/
-│   ├── chargement.cpp
-│   ├── graph.cpp
-│   ├── planetes.cpp
-│   ├── TransTerminal.cpp
-│   └── vaisseaux.cpp
-├── Visualisation/
-│   ├── exemples/
-│   ├── resultats/
-│   ├── carte.py
-│   └── carte.exe
-├── main.cpp
-├── CMakeLists.txt
-├── run.sh
-├── .gitignore
-└── README.md
-```
+Ce projet consiste à développer le moteur algorithmique d'un
+système de transport spatial représenté sous la forme d'un graphe.
 
-Les dossiers `build/` et `Visualisation/resultats/` sont générés automatiquement et ne sont pas suivis par Git.
+Le programme permet de déterminer les itinéraires accessibles,
+d'optimiser les déplacements selon la distance ou le coût du
+carburant, de simuler des conflits entre nations et d'identifier
+les secteurs accessibles pour un vaisseau donné.
 
-## 4. Architecture logicielle
+## 3. Choix de conception
 
-### Planetes
+### 3.1. Architecture du programme
 
-Représente une planète du système stellaire.
+Nous avons choisi de séparer les responsabilités du programme
+en plusieurs classes :
 
-Informations stockées :
+| Classe | Responsabilité |
+|--------|----------------|
+| Planetes | Représentation des planètes et de leurs caractéristiques |
+| Vaisseau | Représentation des vaisseaux et de leur capacité |
+| Chargement | Lecture des fichiers de données |
+| Graph | Représentation du graphe et algorithmes de parcours |
+| TransTerminal | Interprétation des transactions et exportation des résultats |
 
-- Nom
-- Coordonnées X et Y
-- Population
-- Nation
-- Prix du carburant
+Cette séparation permet de limiter les dépendances entre les
+différentes parties du programme, de faciliter la maintenance
+et de rendre le code plus lisible.
 
-### Vaisseau
+### 3.2. Représentation du graphe
 
-Représente un vaisseau spatial.
+Nous avons choisi une matrice d'adjacence pour représenter
+les relations entre les planètes.
 
-Informations stockées :
+Chaque planète est associée à un indice dans un vecteur.
 
-- Modèle du vaisseau
-- Capacité de carburant
+La matrice originale Matrix_ contient les distances
+euclidiennes entre toutes les planètes.
 
-### Chargement
+Une seconde matrice, Mask, est utilisée pour appliquer
+les contraintes et les critères d'optimisation.
 
-Assure la lecture des fichiers de données et leur conversion en objets C++.
+Cette approche permet de conserver les distances originales
+et de reconstruire le graphe accessible en fonction du
+vaisseau sélectionné et des conflits actifs.
 
-Les données sont stockées dans des vecteurs :
+La matrice d'adjacence permet un accès direct aux poids
+des arêtes en O(1), au prix d'un stockage en O(n²).
 
-- `std::vector<Planetes>`
-- `std::vector<Vaisseau>`
+### 3.3. Gestion de la mémoire
 
-### Graph
+Nous utilisons principalement les conteneurs de la
+bibliothèque standard C++, notamment :
 
-Assure la représentation du système stellaire et l'exécution des algorithmes de parcours.
+- std::vector
+- std::vector<std::vector<double>>
+- std::vector<std::pair<std::string, std::string>>
+- std::optional
 
-Le graphe utilise une matrice d'adjacence contenant les distances euclidiennes entre les planètes.
+Ces structures permettent une gestion automatique de la
+mémoire et évitent l'utilisation directe de new et delete.
 
-Une seconde matrice permet d'appliquer les contraintes de déplacement et les critères d'optimisation.
+Les données internes du graphe sont encapsulées dans
+les attributs privés de la classe Graph.
 
-### TransTerminal
+### 3.4. Gestion des contraintes
 
-Assure l'interprétation et l'exécution des transactions.
+Nous distinguons les contraintes de déplacement des
+critères d'optimisation.
 
-Ses responsabilités sont :
+Les contraintes permanentes sont :
 
-- Le chargement des données.
-- La recherche des planètes et des vaisseaux.
-- La préparation du graphe.
-- La gestion des conflits actifs.
-- L'appel des algorithmes.
-- L'affichage des résultats.
-- L'exportation des résultats.
+- La capacité de carburant du vaisseau.
+- Les conflits actifs entre les nations.
 
-## 5. Algorithmes utilisés
+Les critères d'optimisation sont :
 
-### Distance euclidienne
+- La distance totale parcourue.
+- Le coût total du carburant.
 
-La distance entre deux planètes est calculée à partir de leurs coordonnées :
+Les arêtes interdites sont représentées par une valeur
+infinie dans le masque.
 
-```text
-distance = sqrt((X2 - X1)^2 + (Y2 - Y1)^2)
-```
+Les conflits sont mémorisés dans TransTerminal et
+réappliqués à chaque reconstruction du masque.
 
-### Dijkstra
+Cette méthode permet de conserver les restrictions
+lors d'un changement de vaisseau ou de critère
+d'optimisation.
 
-L'algorithme de Dijkstra permet de déterminer un chemin optimal entre deux planètes.
+## 4. Choix des algorithmes
 
-Deux critères d'optimisation sont disponibles :
+### 4.1. Algorithme de Dijkstra
 
-- Minimisation de la distance totale.
-- Minimisation du coût total du carburant.
+Nous utilisons l'algorithme de Dijkstra pour les
+transactions ?2 et ?3.
 
-Le coût d'un segment est calculé selon la formule :
+Le même algorithme est utilisé pour les deux
+optimisations. Seule la pondération des arêtes change.
 
-```text
-cout = distance * prix_carburant_planete_depart
-```
+Pour la distance :
 
-### DFS - Depth First Search
+    Poids(A, B) = Distance(A, B)
 
-Le parcours en profondeur permet de déterminer si une route existe entre deux planètes.
+Pour le coût :
 
-L'algorithme utilise une pile et un vecteur permettant d'identifier les sommets déjà visités.
+    Poids(A, B) = Distance(A, B) * PrixCarburant(A)
 
-### Composantes connexes
+Ce choix permet de réutiliser un seul algorithme pour
+résoudre les deux problématiques d'optimisation.
 
-Le calcul des composantes connexes permet d'identifier les différents secteurs accessibles pour un vaisseau donné.
+Dijkstra est adapté à ce problème puisque les poids
+des arêtes sont non négatifs pour des données valides.
 
-Cette fonctionnalité est actuellement en cours d'intégration.
+### 4.2. Parcours en profondeur (DFS)
 
-## 6. Gestion des contraintes
+Nous utilisons un parcours en profondeur pour la
+transaction ?1.
 
-Les déplacements sont soumis à deux contraintes permanentes :
+Le DFS repose sur une pile et un vecteur permettant
+de mémoriser les sommets visités.
 
-- La distance entre deux planètes ne doit pas dépasser la capacité du vaisseau.
-- Une liaison directe entre deux planètes appartenant à des nations en conflit est interdite.
+Ce choix est adapté à la recherche d'accessibilité,
+puisque cette transaction ne nécessite pas de calculer
+un chemin optimal.
 
-Les arêtes interdites sont représentées par une valeur infinie dans la matrice utilisée par les algorithmes.
+### 4.3. Recherche des secteurs
 
-Les conflits enregistrés sont réappliqués après chaque reconstruction du masque.
+La transaction !S utilise également le DFS.
 
-## 7. Transactions disponibles
+La méthode TrouverSecteur() identifie les composantes
+connexes du graphe en réalisant un parcours complet
+depuis chaque sommet qui n'a pas encore été associé
+à un secteur.
 
-| Transaction | Description |
-|-------------|-------------|
-| `#P FICHIER` | Chargement des planètes |
-| `#V FICHIER` | Chargement des vaisseaux |
-| `?1 V S D` | Vérification de l'existence d'une route |
-| `?2 V S D [FICHIER]` | Recherche du chemin le plus court |
-| `?3 V S D [FICHIER]` | Recherche du chemin le moins coûteux |
-| `/ N1 N2` | Déclaration d'un conflit entre deux nations |
-| `!S V [FICHIER]` | Calcul des secteurs |
-| `&` | Affichage des données chargées et des conflits |
+Nous avons choisi de réutiliser le DFS existant afin
+d'éviter de dupliquer l'algorithme de parcours.
 
-Avec :
+Les planètes isolées constituent des secteurs
+indépendants.
 
-- `V` : modèle du vaisseau.
-- `S` : planète source.
-- `D` : planète destination.
-- `N1`, `N2` : nations.
-- `FICHIER` : fichier de lecture ou d'exportation.
-- `[FICHIER]` : paramètre facultatif.
+## 5. Complexité algorithmique
 
-La transaction `!S` est actuellement en cours de développement.
-
-## 8. Prérequis
-
-- Compilateur C++ compatible avec C++17
-- CMake
-- Python 3
-- Tkinter
-- Bash pour l'exécution du script automatique
-
-Sous Ubuntu :
-
-```bash
-sudo apt update
-sudo apt install build-essential cmake python3 python3-tk
-```
-
-## 9. Compilation
-
-Depuis la racine du projet :
-
-```bash
-cmake -S . -B build
-cmake --build build
-```
-
-## 10. Exécution manuelle
-
-```bash
-mkdir -p Visualisation/resultats
-cd build
-./TP3_Vitesse_Spatiale ../data/TRANSACTIONS.txt
-```
-
-Le programme interprète successivement les instructions contenues dans le fichier de transactions.
-
-## 11. Visualisation
-
-Le visualiseur Python fourni permet d'afficher les planètes, les itinéraires et les secteurs.
-
-Exemple d'exécution depuis le dossier `build/` :
-
-```bash
-python3 ../Visualisation/carte.py \
-    ../data/PLANETES.txt \
-    ../Visualisation/resultats/distance_avant.txt \
-    ../Visualisation/resultats/cout_avant.txt \
-    ../Visualisation/resultats/distance_apres.txt \
-    ../Visualisation/resultats/cout_apres.txt
-```
-
-Les fichiers de résultats sont générés par le programme C++ puis interprétés par le visualiseur.
-
-## 12. Exécution automatique
-
-Le script `run.sh` permet d'automatiser :
-
-1. La compilation du programme.
-2. La création du dossier de résultats.
-3. L'analyse du fichier de transactions.
-4. L'exécution du programme C++.
-5. La récupération des fichiers générés.
-6. Le lancement du visualiseur Python.
-
-Pour autoriser son exécution :
-
-```bash
-chmod +x run.sh
-```
-
-Puis, depuis la racine du projet :
-
-```bash
-./run.sh
-```
-
-## 13. Exemple de transactions
-
-```text
-#P ../data/PLANETES.txt
-#V ../data/VAISSEAUX.txt
-
-?2 Viper-MK3 Delta_1 Omega_6 ../Visualisation/resultats/distance_avant.txt
-?3 Viper-MK3 Delta_1 Omega_6 ../Visualisation/resultats/cout_avant.txt
-
-/ Delta Omega
-
-?2 Viper-MK3 Delta_1 Omega_6 ../Visualisation/resultats/distance_apres.txt
-?3 Viper-MK3 Delta_1 Omega_6 ../Visualisation/resultats/cout_apres.txt
-
-&
-```
-
-Ce scénario permet de comparer les itinéraires optimisés selon la distance et le coût, avant et après la déclaration d'un conflit.
-
-## 14. Complexité algorithmique
+Soit n le nombre de planètes et c le nombre de
+conflits actifs.
 
 | Opération | Complexité |
 |-----------|------------|
-| Construction de la matrice d'adjacence | O(n²) |
+| Construction de la matrice | O(n²) |
 | Masque de distance | O(n²) |
 | Masque de coût | O(n²) |
-| Masque d'un conflit | O(n²) |
-| Dijkstra avec matrice d'adjacence | O(n²) |
-| DFS avec matrice d'adjacence | O(n²) |
+| Application des conflits | O(c × n²) |
+| Dijkstra | O(n²) |
+| DFS | O(n²) |
+| Recherche des secteurs | O(n²) |
 | Stockage des matrices | O(n²) |
 
-Avec n représentant le nombre de planètes du système stellaire.
+## 6. Utilisation de l'intelligence artificielle
 
-## 15. État du développement
+Dans le cadre de ce projet, nous avons utilisé
+ChatGPT ainsi que Gemini, pour notemant, la mise 
+en place du bash, de façon a faire nos test de manière 
+plus simple.
 
-- [x] Chargement des planètes
-- [x] Chargement des vaisseaux
-- [x] Construction du graphe
-- [x] Gestion de la capacité des vaisseaux
-- [x] Gestion des conflits
-- [x] Algorithme de Dijkstra
-- [x] Algorithme DFS
-- [x] Optimisation de la distance
-- [x] Optimisation du coût
-- [x] Interprétation des transactions
-- [x] Exportation des routes
-- [x] Automatisation de la visualisation
-- [ ] Calcul des secteurs
-- [ ] Intégration et validation de l'exportation des secteurs
-- [ ] Campagne de tests finale
+L'IA nous aussi servi pour poser des questions pour comprendre certains concepts.
+
+## 7. Validation du programme
+
+Un scénario utilisant 20 planètes, 9 modèles de
+vaisseaux et plusieurs conflits successifs a permis
+de vérifier :
+
+- L'existence et l'absence de routes.
+- L'optimisation de la distance et du coût.
+- La persistance des conflits.
+- La recherche des composantes connexes.
+- La détection des planètes isolées.
+- La génération des fichiers de routes et de secteurs.
+
+Avec le Viper-MK3, les conflits successifs ont permis
+d'observer le passage d'un secteur contenant 20 planètes
+à trois secteurs contenant respectivement 4, 1 et
+15 planètes.
+
+## 8. Compilation
+
+Le programme utilise le standard C++17.
+
+Une compilation directe peut être effectuée depuis
+la racine du projet avec :
+
+    g++ -std=c++17 -Wall -Wextra -Iinclude main.cpp source/*.cpp -o TP3_Vitesse_Spatiale
+
+Le programme reçoit le fichier de transactions en argument :
+
+    ./TP3_Vitesse_Spatiale chemin/TRANSACTIONS.txt
+
+Les chemins relatifs contenus dans les transactions
+sont interprétés depuis le répertoire courant.
