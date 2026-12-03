@@ -4,6 +4,9 @@
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
+#include <iomanip>
+#include <cmath>
+#include <locale>
 
 namespace
 {
@@ -22,12 +25,14 @@ namespace
 }
 
 // ==========================================
-// VERIFICATION DU CHARGEMENT DES DONNEES
+// VERIFICATION DU CHARGEMENT
 // ==========================================
 
 void TransTerminal::verifierChargement() const
 {
-    if (!planetesChargees_ || !vaisseauxCharges_)
+    if (!planetesChargees_ ||
+        !vaisseauxCharges_ ||
+        !graph_.has_value())
     {
         throw std::runtime_error(
             "Les planetes et les vaisseaux doivent etre charges."
@@ -36,19 +41,140 @@ void TransTerminal::verifierChargement() const
 }
 
 // ==========================================
-// COMMANDE #P : CHARGER LES PLANETES
+// RECHERCHE D'UNE PLANETE
+// ==========================================
+
+int TransTerminal::trouverPlanete(
+    const std::string& nom
+) const
+{
+    for (std::size_t i = 0; i < planetes_.size(); i++)
+    {
+        if (planetes_.at(i).GetName() == nom)
+        {
+            return static_cast<int>(i);
+        }
+    }
+
+    throw std::invalid_argument(
+        "Planete inconnue : " + nom
+    );
+}
+
+// ==========================================
+// RECHERCHE D'UN VAISSEAU
+// ==========================================
+
+const Vaisseau& TransTerminal::trouverVaisseau(
+    const std::string& modele
+) const
+{
+    for (const Vaisseau& vaisseau : vaisseaux_)
+    {
+        if (vaisseau.getModele() == modele)
+        {
+            return vaisseau;
+        }
+    }
+
+    throw std::invalid_argument(
+        "Vaisseau inconnu : " + modele
+    );
+}
+
+// ==========================================
+// VERIFICATION D'UNE NATION
+// ==========================================
+
+bool TransTerminal::nationExiste(
+    const std::string& nation
+) const
+{
+    for (const Planetes& planete : planetes_)
+    {
+        if (planete.GetNation() == nation)
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// ==========================================
+// APPLICATION DES CONFLITS ACTIFS
+// ==========================================
+
+void TransTerminal::appliquerConflits()
+{
+    for (const auto& conflit : conflits_)
+    {
+        graph_->Masque_Conflit(
+            conflit.first,
+            conflit.second
+        );
+    }
+}
+
+// ==========================================
+// PREPARATION DU GRAPHE
+// ==========================================
+
+void TransTerminal::preparerGraphe(
+    const Vaisseau& vaisseau,
+    bool optimiserCout
+)
+{
+    verifierChargement();
+
+    if (optimiserCout)
+    {
+        graph_->Masque_Cout(vaisseau);
+    }
+    else
+    {
+        graph_->Masque_Dist(vaisseau);
+    }
+
+    // Les masques reconstruisent les aretes.
+    // Il faut donc reappliquer les conflits.
+    appliquerConflits();
+}
+
+// ==========================================
+// COMMANDE #P : CHARGEMENT DES PLANETES
 // ==========================================
 
 void TransTerminal::commandeChargerPlanetes(
     const std::string& fichier
 )
 {
-    planetes_ = Chargement::chargerPlanetes(fichier);
+    auto nouvellesPlanetes =
+        Chargement::chargerPlanetes(fichier);
+
+    if (nouvellesPlanetes.empty())
+    {
+        throw std::runtime_error(
+            "Le fichier ne contient aucune planete."
+        );
+    }
+
+    // Construction du nouveau graphe
+    Graph nouveauGraphe(nouvellesPlanetes);
+
+    // Enregistrement du nouveau systeme
+    planetes_ = std::move(nouvellesPlanetes);
+    graph_.emplace(std::move(nouveauGraphe));
+
+    // Reinitialisation des conflits
+    conflits_.clear();
 
     fichierPlanetes_ = fichier;
     planetesChargees_ = true;
 
-    std::cout << "Systeme stellaire charge : "
+    std::cout << "\n[#P] Systeme stellaire charge\n";
+
+    std::cout << "Fichier : "
               << fichier << '\n';
 
     std::cout << "Nombre de planetes : "
@@ -56,18 +182,29 @@ void TransTerminal::commandeChargerPlanetes(
 }
 
 // ==========================================
-// COMMANDE #V : CHARGER LES VAISSEAUX
+// COMMANDE #V : CHARGEMENT DES VAISSEAUX
 // ==========================================
 
 void TransTerminal::commandeChargerVaisseaux(
     const std::string& fichier
 )
 {
-    vaisseaux_ = Chargement::chargerVaisseaux(fichier);
+    auto nouveauxVaisseaux =
+        Chargement::chargerVaisseaux(fichier);
 
+    if (nouveauxVaisseaux.empty())
+    {
+        throw std::runtime_error(
+            "Le fichier ne contient aucun vaisseau."
+        );
+    }
+
+    vaisseaux_ = std::move(nouveauxVaisseaux);
     vaisseauxCharges_ = true;
 
-    std::cout << "Vaisseaux charges : "
+    std::cout << "\n[#V] Vaisseaux charges\n";
+
+    std::cout << "Fichier : "
               << fichier << '\n';
 
     std::cout << "Nombre de vaisseaux : "
@@ -75,7 +212,7 @@ void TransTerminal::commandeChargerVaisseaux(
 }
 
 // ==========================================
-// COMMANDE ?1 : VERIFIER UNE ROUTE
+// COMMANDE ?1 : VERIFICATION D'UNE ROUTE
 // ==========================================
 
 void TransTerminal::commandeVerifierRoute(
@@ -86,19 +223,102 @@ void TransTerminal::commandeVerifierRoute(
 {
     verifierChargement();
 
-    std::cout << "[?1] Verification de route\n";
-    std::cout << "Vaisseau : " << vaisseau << '\n';
-    std::cout << "Depart : " << source << '\n';
-    std::cout << "Arrivee : " << destination << '\n';
+    const Vaisseau& v = trouverVaisseau(vaisseau);
 
-    // TODO : Integrer BFS ou DFS
+    int depart = trouverPlanete(source);
+    int arrivee = trouverPlanete(destination);
+
+    preparerGraphe(v, false);
+
+    std::cout << "\n[?1] Verification de route\n";
+
+    std::cout << "Vaisseau : "
+              << v.getModele() << '\n';
+
+    std::cout << "Depart : "
+              << source << '\n';
+
+    std::cout << "Arrivee : "
+              << destination << '\n';
+
+    // Solution temporaire utilisant Dijkstra.
+    // A remplacer par BFS ou DFS lorsque
+    // l'algorithme sera disponible dans Graph.
+
+    bool existe =
+        graph_->Dijkstra(depart, arrivee).existe;
+
+    if (existe)
+    {
+        std::cout << "Une route existe.\n";
+    }
+    else
+    {
+        std::cout << "Aucune route disponible.\n";
+    }
 }
 
 // ==========================================
-// COMMANDE ?2 : PLUS COURT CHEMIN
+// AFFICHAGE D'UN CHEMIN
 // ==========================================
 
-void TransTerminal::commandePlusCourtChemin(
+void TransTerminal::afficherChemin(
+    const ResultatChemin& resultat,
+    int critere
+) const
+{
+    if (!resultat.existe)
+    {
+        std::cout << "Aucune route disponible.\n";
+        return;
+    }
+
+    std::cout << "Chemin : ";
+
+    for (std::size_t i = 0;
+         i < resultat.chemin.size(); i++)
+    {
+        if (i > 0)
+        {
+            std::cout << " -> ";
+        }
+
+        std::cout << planetes_.at(
+            resultat.chemin.at(i)
+        ).GetName();
+    }
+
+    std::cout << '\n';
+
+    std::cout << std::fixed
+              << std::setprecision(2);
+
+    if (critere == 2)
+    {
+        std::cout << "Distance totale : ";
+    }
+    else
+    {
+        std::cout << "Cout total : ";
+    }
+
+    std::cout << resultat.poidsTotal << '\n';
+
+    std::size_t escales =
+        resultat.chemin.size() >= 2
+        ? resultat.chemin.size() - 2
+        : 0;
+
+    std::cout << "Nombre d'escales : "
+              << escales << '\n';
+}
+
+// ==========================================
+// COMMANDES ?2 ET ?3
+// ==========================================
+
+void TransTerminal::commandeCalculerChemin(
+    int critere,
     const std::string& vaisseau,
     const std::string& source,
     const std::string& destination,
@@ -107,51 +327,62 @@ void TransTerminal::commandePlusCourtChemin(
 {
     verifierChargement();
 
-    std::cout << "[?2] Plus court chemin\n";
-    std::cout << "Vaisseau : " << vaisseau << '\n';
-    std::cout << "Depart : " << source << '\n';
-    std::cout << "Arrivee : " << destination << '\n';
-
-    if (!fichier.empty())
+    if (critere != 2 && critere != 3)
     {
-        std::cout << "Fichier de sortie : "
-                  << fichier << '\n';
+        throw std::invalid_argument(
+            "Critere de recherche invalide."
+        );
     }
 
-    // TODO : Integrer Dijkstra avec la distance
-    // TODO : Exporter le resultat
+    const Vaisseau& v =
+        trouverVaisseau(vaisseau);
+
+    int depart = trouverPlanete(source);
+    int arrivee = trouverPlanete(destination);
+
+    // Critere 2 : distance
+    // Critere 3 : cout
+    preparerGraphe(v, critere == 3);
+
+    ResultatChemin resultat =
+        graph_->Dijkstra(depart, arrivee);
+
+    if (critere == 2)
+    {
+        std::cout << "\n[?2] Plus court chemin\n";
+    }
+    else
+    {
+        std::cout << "\n[?3] Chemin le moins couteux\n";
+    }
+
+    std::cout << "Vaisseau : "
+              << v.getModele() << '\n';
+
+    std::cout << "Depart : "
+              << source << '\n';
+
+    std::cout << "Arrivee : "
+              << destination << '\n';
+
+    afficherChemin(resultat, critere);
+
+    // Export facultatif
+    if (!fichier.empty())
+    {
+        exporterRoute(
+            fichier,
+            critere,
+            v,
+            source,
+            destination,
+            resultat
+        );
+    }
 }
 
 // ==========================================
-// COMMANDE ?3 : CHEMIN LE MOINS COUTEUX
-// ==========================================
-
-void TransTerminal::commandeMoinsCouteux(
-    const std::string& vaisseau,
-    const std::string& source,
-    const std::string& destination,
-    const std::string& fichier
-)
-{
-    verifierChargement();
-
-    std::cout << "[?3] Chemin le moins couteux\n";
-    std::cout << "Vaisseau : " << vaisseau << '\n';
-    std::cout << "Depart : " << source << '\n';
-    std::cout << "Arrivee : " << destination << '\n';
-
-    if (!fichier.empty())
-    {
-        std::cout << "Fichier de sortie : "
-                  << fichier << '\n';
-    }
-
-    // TODO : Integrer Dijkstra avec le cout
-    // TODO : Exporter le resultat
-}
-
-// ==========================================
-// COMMANDE / : APPLIQUER UN CONFLIT
+// COMMANDE / : CONFLIT ENTRE DEUX NATIONS
 // ==========================================
 
 void TransTerminal::commandeConflit(
@@ -161,16 +392,58 @@ void TransTerminal::commandeConflit(
 {
     verifierChargement();
 
-    std::cout << "[/] Demande de conflit entre "
-              << nation1 << " et "
-              << nation2 << '\n';
+    if (!nationExiste(nation1))
+    {
+        throw std::invalid_argument(
+            "Nation inconnue : " + nation1
+        );
+    }
 
-    // TODO : Enregistrer le conflit
-    // TODO : Interdire les aretes concernees
+    if (!nationExiste(nation2))
+    {
+        throw std::invalid_argument(
+            "Nation inconnue : " + nation2
+        );
+    }
+
+    if (nation1 == nation2)
+    {
+        throw std::invalid_argument(
+            "Les deux nations doivent etre differentes."
+        );
+    }
+
+    // Verification des doublons
+    for (const auto& conflit : conflits_)
+    {
+        if (
+            (conflit.first == nation1 &&
+             conflit.second == nation2)
+            ||
+            (conflit.first == nation2 &&
+             conflit.second == nation1)
+        )
+        {
+            std::cout << "Ce conflit existe deja.\n";
+            return;
+        }
+    }
+
+    // Enregistrement du conflit
+    conflits_.emplace_back(nation1, nation2);
+
+    // Application immediate
+    graph_->Masque_Conflit(nation1, nation2);
+
+    std::cout << "\n[/] Conflit applique\n";
+
+    std::cout << nation1
+              << " <-> "
+              << nation2 << '\n';
 }
 
 // ==========================================
-// COMMANDE !S : CALCULER LES SECTEURS
+// COMMANDE !S : CALCUL DES SECTEURS
 // ==========================================
 
 void TransTerminal::commandeSecteurs(
@@ -180,36 +453,57 @@ void TransTerminal::commandeSecteurs(
 {
     verifierChargement();
 
-    std::cout << "[!S] Calcul des secteurs\n";
-    std::cout << "Vaisseau : " << vaisseau << '\n';
+    const Vaisseau& v =
+        trouverVaisseau(vaisseau);
+
+    preparerGraphe(v, false);
+
+    std::cout << "\n[!S] Calcul des secteurs\n";
+
+    std::cout << "Vaisseau : "
+              << v.getModele() << '\n';
+
+    // TODO : Integrer CalculerSecteurs()
+    // lorsque la methode sera disponible
+    // dans la classe Graph.
 
     if (!fichier.empty())
     {
-        std::cout << "Fichier de sortie : "
+        std::cout << "Fichier demande : "
                   << fichier << '\n';
     }
 
-    // TODO : Calculer les composantes connexes
-    // TODO : Exporter les secteurs
+    std::cout << "Calcul des secteurs non implemente.\n";
 }
 
 // ==========================================
-// COMMANDE & : AFFICHER LES INFORMATIONS
+// COMMANDE & : AFFICHAGE DES INFORMATIONS
 // ==========================================
 
 void TransTerminal::commandeAfficher() const
 {
     verifierChargement();
 
+    // PLANETES
+
     std::cout << "\n===== PLANETES =====\n";
 
     std::cout << "Nombre de planetes : "
               << planetes_.size() << '\n';
 
-    // TODO : Afficher chaque planete
-    // En attente des methodes de Thomas
+    for (const Planetes& planete : planetes_)
+    {
+        planete.afficher();
+
+        std::cout << "--------------------\n";
+    }
+
+    // VAISSEAUX
 
     std::cout << "\n===== VAISSEAUX =====\n";
+
+    std::cout << "Nombre de vaisseaux : "
+              << vaisseaux_.size() << '\n';
 
     for (const Vaisseau& vaisseau : vaisseaux_)
     {
@@ -218,9 +512,248 @@ void TransTerminal::commandeAfficher() const
         std::cout << "--------------------\n";
     }
 
+    // CONFLITS
+
     std::cout << "\n===== CONFLITS =====\n";
 
-    // TODO : Afficher les conflits actifs
+    std::cout << "Nombre de conflits : "
+              << conflits_.size() << '\n';
+
+    if (conflits_.empty())
+    {
+        std::cout << "Aucun conflit actif.\n";
+    }
+    else
+    {
+        for (const auto& conflit : conflits_)
+        {
+            std::cout << conflit.first
+                      << " <-> "
+                      << conflit.second
+                      << '\n';
+        }
+    }
+}
+
+// ==========================================
+// EXPORTATION D'UNE ROUTE
+// ==========================================
+
+void TransTerminal::exporterRoute(
+    const std::string& fichier,
+    int critere,
+    const Vaisseau& vaisseau,
+    const std::string& source,
+    const std::string& destination,
+    const ResultatChemin& resultat
+) const
+{
+    std::ofstream sortie(fichier);
+
+    if (!sortie.is_open())
+    {
+        throw std::runtime_error(
+            "Impossible de creer le fichier : " +
+            fichier
+        );
+    }
+
+    // Format decimal impose par le sujet
+    sortie.imbue(std::locale::classic());
+
+    sortie << std::fixed
+           << std::setprecision(2);
+
+    // ENTETE
+
+    sortie << "ROUTE "
+           << critere << '\n';
+
+    sortie << "PLANETES "
+           << fichierPlanetes_ << '\n';
+
+    sortie << "VAISSEAU "
+           << vaisseau.getModele() << " "
+           << vaisseau.getCapacite() << '\n';
+
+    sortie << "DEPART "
+           << source << '\n';
+
+    sortie << "ARRIVEE "
+           << destination << '\n';
+
+    // CONFLITS
+
+    for (const auto& conflit : conflits_)
+    {
+        sortie << "CONFLIT "
+               << conflit.first << " "
+               << conflit.second << '\n';
+    }
+
+    // ABSENCE DE ROUTE
+
+    if (!resultat.existe)
+    {
+        sortie << "CHEMIN 0\n";
+
+        sortie.close();
+
+        if (!sortie)
+        {
+            throw std::runtime_error(
+                "Erreur d'ecriture : " + fichier
+            );
+        }
+
+        std::cout << "Route exportee : "
+                  << fichier << '\n';
+
+        return;
+    }
+
+    // CHEMIN
+
+    sortie << "CHEMIN "
+           << resultat.chemin.size() << '\n';
+
+    double distanceTotale = 0.0;
+    double coutTotal = 0.0;
+
+    for (std::size_t i = 0;
+         i < resultat.chemin.size(); i++)
+    {
+        const Planetes& actuelle =
+            planetes_.at(resultat.chemin.at(i));
+
+        double distance = 0.0;
+        double cout = 0.0;
+
+        if (i > 0)
+        {
+            const Planetes& precedente =
+                planetes_.at(
+                    resultat.chemin.at(i - 1)
+                );
+
+            // Distance euclidienne du segment
+            distance = std::hypot(
+                actuelle.GetX() - precedente.GetX(),
+                actuelle.GetY() - precedente.GetY()
+            );
+
+            // Prix du carburant de la planete source
+            cout = distance * precedente.FuelPrice();
+
+            distanceTotale += distance;
+            coutTotal += cout;
+        }
+
+        sortie << actuelle.GetName() << " "
+               << distance << " "
+               << cout << '\n';
+    }
+
+    // NOMBRE D'ESCALES
+
+    std::size_t escales =
+        resultat.chemin.size() >= 2
+        ? resultat.chemin.size() - 2
+        : 0;
+
+    // TOTAL
+
+    sortie << "TOTAL "
+           << distanceTotale << " "
+           << coutTotal << " "
+           << escales << '\n';
+
+    sortie.close();
+
+    if (!sortie)
+    {
+        throw std::runtime_error(
+            "Erreur d'ecriture : " + fichier
+        );
+    }
+
+    std::cout << "Route exportee : "
+              << fichier << '\n';
+}
+
+// ==========================================
+// EXPORTATION DES SECTEURS
+// ==========================================
+
+void TransTerminal::exporterSecteurs(
+    const std::string& fichier,
+    const Vaisseau& vaisseau,
+    const std::vector<std::vector<int>>& secteurs
+) const
+{
+    std::ofstream sortie(fichier);
+
+    if (!sortie.is_open())
+    {
+        throw std::runtime_error(
+            "Impossible de creer le fichier : " +
+            fichier
+        );
+    }
+
+    sortie.imbue(std::locale::classic());
+
+    sortie << std::fixed
+           << std::setprecision(2);
+
+    // ENTETE
+
+    sortie << "SECTEURS "
+           << secteurs.size() << '\n';
+
+    sortie << "PLANETES "
+           << fichierPlanetes_ << '\n';
+
+    sortie << "VAISSEAU "
+           << vaisseau.getModele() << " "
+           << vaisseau.getCapacite() << '\n';
+
+    // CONFLITS
+
+    for (const auto& conflit : conflits_)
+    {
+        sortie << "CONFLIT "
+               << conflit.first << " "
+               << conflit.second << '\n';
+    }
+
+    // SECTEURS
+
+    for (const auto& secteur : secteurs)
+    {
+        sortie << "SECTEUR "
+               << secteur.size();
+
+        for (int indice : secteur)
+        {
+            sortie << " "
+                   << planetes_.at(indice).GetName();
+        }
+
+        sortie << '\n';
+    }
+
+    sortie.close();
+
+    if (!sortie)
+    {
+        throw std::runtime_error(
+            "Erreur d'ecriture : " + fichier
+        );
+    }
+
+    std::cout << "Secteurs exportes : "
+              << fichier << '\n';
 }
 
 // ==========================================
@@ -241,9 +774,9 @@ void TransTerminal::traiterLigne(
         return;
     }
 
-    // --------------------------------------
-    // Commandes #P et #V
-    // --------------------------------------
+    // ======================================
+    // COMMANDES #P ET #V
+    // ======================================
 
     if (operation == "#P" || operation == "#V")
     {
@@ -252,7 +785,8 @@ void TransTerminal::traiterLigne(
         if (!(flux >> fichier))
         {
             throw std::invalid_argument(
-                "Nom du fichier manquant pour " + operation
+                "Nom du fichier manquant pour " +
+                operation
             );
         }
 
@@ -268,9 +802,9 @@ void TransTerminal::traiterLigne(
         }
     }
 
-    // --------------------------------------
-    // Commandes ?1, ?2 et ?3
-    // --------------------------------------
+    // ======================================
+    // COMMANDES ?1, ?2 ET ?3
+    // ======================================
 
     else if (
         operation == "?1" ||
@@ -283,14 +817,18 @@ void TransTerminal::traiterLigne(
         std::string destination;
         std::string fichier;
 
-        if (!(flux >> vaisseau >> source >> destination))
+        if (!(flux >> vaisseau
+                   >> source
+                   >> destination))
         {
             throw std::invalid_argument(
-                "Arguments manquants pour " + operation
+                "Arguments manquants pour " +
+                operation
             );
         }
 
         // Fichier facultatif pour ?2 et ?3
+
         if (operation != "?1")
         {
             flux >> std::ws;
@@ -306,26 +844,29 @@ void TransTerminal::traiterLigne(
         if (operation == "?1")
         {
             commandeVerifierRoute(
-                vaisseau, source, destination
-            );
-        }
-        else if (operation == "?2")
-        {
-            commandePlusCourtChemin(
-                vaisseau, source, destination, fichier
+                vaisseau,
+                source,
+                destination
             );
         }
         else
         {
-            commandeMoinsCouteux(
-                vaisseau, source, destination, fichier
+            int critere =
+                operation == "?2" ? 2 : 3;
+
+            commandeCalculerChemin(
+                critere,
+                vaisseau,
+                source,
+                destination,
+                fichier
             );
         }
     }
 
-    // --------------------------------------
-    // Commande /
-    // --------------------------------------
+    // ======================================
+    // COMMANDE /
+    // ======================================
 
     else if (operation == "/")
     {
@@ -341,12 +882,15 @@ void TransTerminal::traiterLigne(
 
         verifierFin(flux);
 
-        commandeConflit(nation1, nation2);
+        commandeConflit(
+            nation1,
+            nation2
+        );
     }
 
-    // --------------------------------------
-    // Commande !S
-    // --------------------------------------
+    // ======================================
+    // COMMANDE !S
+    // ======================================
 
     else if (operation == "!S")
     {
@@ -360,7 +904,6 @@ void TransTerminal::traiterLigne(
             );
         }
 
-        // Fichier de sortie facultatif
         flux >> std::ws;
 
         if (!flux.eof())
@@ -370,12 +913,15 @@ void TransTerminal::traiterLigne(
 
         verifierFin(flux);
 
-        commandeSecteurs(vaisseau, fichier);
+        commandeSecteurs(
+            vaisseau,
+            fichier
+        );
     }
 
-    // --------------------------------------
-    // Commande &
-    // --------------------------------------
+    // ======================================
+    // COMMANDE &
+    // ======================================
 
     else if (operation == "&")
     {
@@ -384,14 +930,15 @@ void TransTerminal::traiterLigne(
         commandeAfficher();
     }
 
-    // --------------------------------------
-    // Commande inconnue
-    // --------------------------------------
+    // ======================================
+    // COMMANDE INCONNUE
+    // ======================================
 
     else
     {
         throw std::invalid_argument(
-            "Operation inconnue : " + operation
+            "Operation inconnue : " +
+            operation
         );
     }
 }
@@ -406,7 +953,7 @@ void TransTerminal::executer(
 {
     std::ifstream fichier(fichierTransactions);
 
-    if (!fichier)
+    if (!fichier.is_open())
     {
         throw std::runtime_error(
             "Impossible d'ouvrir les transactions : " +
