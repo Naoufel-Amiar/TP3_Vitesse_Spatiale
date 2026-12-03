@@ -1,24 +1,48 @@
-# Compilation
+# COMPILATION
 build/
 cmake-build-*/
 
-# CMake
+# CMAKE
 CMakeFiles/
 CMakeCache.txt
 cmake_install.cmake
 Makefile
 compile_commands.json
+CTestTestfile.cmake
 
-# Dossier Resultat
-Resultat/
-
-# Executables et fichiers objets
+# EXECUTABLES ET FICHIERS OBJETS
 *.exe
 *.o
 *.obj
 *.out
+*.a
+*.so
+*.dll
+
+# RESULTATS DE SIMULATION
+/Visualisation/resultats/
+/Visualisation/chemin.txt
+
+# PYTHON
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
 
 # IDE
 .vscode/
 .idea/
-Visualisation/chemin.txt
+.vs/
+
+# SYSTEME D'EXPLOITATION
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# FICHIERS TEMPORAIRES
+*.tmp
+*.log
+*.bak
+*.swp
+*~
