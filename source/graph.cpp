@@ -165,14 +165,13 @@ void Graph::Pathfile (ResultatChemin resultat){
     if (!resultat.existe) {
         cout << "pas de route trouvee" << endl;
         File << "CHEMIN 0" << endl;
-        File << "TOTAL " << "0 0 0" <<endl;
         return;
     }
 
 
     File << "CHEMIN "<< resultat.chemin.size() << endl;
     double Fuel = 0.0;
-    for (int i = 0 ; i < resultat.chemin.size() ; i++){
+    for (size_t i = 0 ; i < resultat.chemin.size() ; i++){
         double distance = 0.0;
         if (i <= 0){
             distance = 0.0;
