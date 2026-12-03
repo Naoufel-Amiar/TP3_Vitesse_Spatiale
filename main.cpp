@@ -1,7 +1,8 @@
-// #include <exception>
-// #include <iostream>
+#include <exception>
+#include <iostream>
 
-// #include "TransTerminal.h"
+#include "TransTerminal.h"
+#include "graph.h"
 
 // int main(int argc, char* argv[])
 // {
@@ -32,3 +33,21 @@
 
 // }
 
+int main(){
+    std::vector<Vaisseau> vaisseauxList = Chargement::chargerVaisseaux("../data/VAISSEAUX.txt");
+    std::vector<Planetes> planetesList = Chargement::chargerPlanetes("../data/PLANETES.txt");
+    Graph graph(planetesList);
+
+    graph.AfficherMatAdj();
+    graph.Masque_Dist(vaisseauxList[6]);
+    graph.Masque_Conflit(1);
+    ResultatChemin resultat;
+    resultat = graph.Dijkstra(0,1);
+    graph.Pathfile(resultat);
+
+
+
+
+
+    return 0;
+}
