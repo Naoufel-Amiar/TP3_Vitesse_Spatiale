@@ -28,12 +28,12 @@ public:
     Graph(std::vector<Planetes> planeteListFull);
     void AfficherMatAdj();
     ResultatChemin Dijkstra(int depart, int arrivee);
-    void Pathfile (ResultatChemin resultat);
+    void Pathfile (const ResultatChemin& resultat, const std::string& nomFichierSortie, int typeRoute, const std::string& nomFichierPlanetes, const std::vector<std::pair<std::string, std::string>>& conflits);
     void Masque_Dist(Vaisseau Vaisseau);
     void Masque_Cout(Vaisseau Vaisseau);
     ResultatChemin DFS(int depart, int arrivee);
     void Masque_Conflit(const std::string& nation1, const std::string& nation2);
-
+    std::vector<std::vector<int>> TrouverSecteur();
 };
 
 

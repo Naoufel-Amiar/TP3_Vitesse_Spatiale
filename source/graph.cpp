@@ -158,6 +158,7 @@ ResultatChemin Graph::DFS(int depart, int arrivee) {
     while (!pile.empty()){
         current = pile.back();
         pile.pop_back();
+        resultat.chemin.push_back(current);
         if (current == arrivee){
             resultat.existe = true;
             break;
@@ -173,23 +174,46 @@ ResultatChemin Graph::DFS(int depart, int arrivee) {
     return resultat;
 }
 
-void Graph::Pathfile (ResultatChemin resultat){
-    ofstream File("../Visualisation/chemin.txt");
+std::vector<std::vector<int>> Graph::TrouverSecteur(){ 
+    std::vector<std::vector<int>> secteurs;
+    std::vector<bool> visited(n, false);
+    for (int i = 0; i < n; i++){
+        if(!visited[i]){
+            ResultatChemin resultat = DFS(i, -1);
+            for (int p : resultat.chemin){
+                visited[p] = true;
+            }
+            secteurs.push_back(resultat.chemin);
+        }
+    }
+        return secteurs;
+}
 
-    File << fixed << setprecision(2);
 
-    if (!File.is_open()){
+void Graph::Pathfile(
+    const ResultatChemin& resultat,
+    const std::string& nomFichierSortie,
+    int typeRoute,
+    const std::string& nomFichierPlanetes,
+    const std::vector<std::pair<std::string, std::string>>& conflits
+) {
+    ofstream File(nomFichierSortie);
+    if (!File.is_open()) {
         cout << "Erreur lors de l'ouverture du fichier." << endl;
         return;
     }
 
-    File << "ROUTE 2" << endl;
-    File << "PLANETES Planetes_20_nations.txt" << endl;
+    File << fixed << setprecision(2);
+
+    File << "ROUTE " << typeRoute << endl;
+    File << "PLANETES " << nomFichierPlanetes << endl;
     File << "VAISSEAU " << vaisseau.getModele() << " " << vaisseau.getCapacite() << endl;
     File << "DEPART " << PlanetesList_.at(this->depart).GetName() << endl;
     File << "ARRIVEE " << PlanetesList_.at(this->arivee).GetName() << endl;
 
-
+    for (const auto& c : conflits) {
+        File << "CONFLIT " << c.first << " " << c.second << endl;
+    }
 
     if (!resultat.existe) {
         cout << "pas de route trouvee" << endl;
@@ -197,27 +221,23 @@ void Graph::Pathfile (ResultatChemin resultat){
         return;
     }
 
-
-    File << "CHEMIN "<< resultat.chemin.size() << endl;
+    File << "CHEMIN " << resultat.chemin.size() << endl;
+    double distTotale = 0.0;
     double Fuel = 0.0;
-    for (size_t i = 0 ; i < resultat.chemin.size() ; i++){
-        double distance = 0.0;
-        if (i <= 0){
-            distance = 0.0;
-            File << PlanetesList_.at(resultat.chemin[i]).GetName() << " " << distance << " 0.00" << endl;
+
+    for (size_t i = 0; i < resultat.chemin.size(); i++) {
+        if (i == 0) {
+            File << PlanetesList_.at(resultat.chemin[i]).GetName() << " 0.00 0.00" << endl;
+        } else {
+            double distance = Matrix_.at(resultat.chemin[i]).at(resultat.chemin[i - 1]);
+            double coutSaut = distance * PlanetesList_.at(resultat.chemin[i - 1]).FuelPrice();
+            distTotale += distance;
+            Fuel += coutSaut;
+            File << PlanetesList_.at(resultat.chemin[i]).GetName() << " " << distance << " " << coutSaut << endl;
         }
-        else{
-            distance = Matrix_.at(resultat.chemin[i]).at(resultat.chemin[i-1]);
-            Fuel = Fuel + distance * PlanetesList_.at(resultat.chemin[i-1]).FuelPrice();
-            File << PlanetesList_.at(resultat.chemin[i]).GetName() << " " << distance << " " << distance * PlanetesList_.at(resultat.chemin[i-1]).FuelPrice() << endl;
-        }
-    }
-    if (resultat.chemin.size() >= 2) {
-        File << "TOTAL " << resultat.poidsTotal << " " << Fuel << " " << resultat.chemin.size() - 2 <<endl;
-    }
-    else {
-        File << "TOTAL " << resultat.poidsTotal << " " << Fuel << " 0" <<endl;
     }
 
+    int escales = (resultat.chemin.size() >= 2) ? (resultat.chemin.size() - 2) : 0;
+    File << "TOTAL " << distTotale << " " << Fuel << " " << escales << endl;
 }
 
