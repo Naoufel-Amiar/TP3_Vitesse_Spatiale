@@ -144,7 +144,7 @@ ResultatChemin Graph::Dijkstra(int depart, int arrivee) {
     return resultat;
 }
 
-ResultatChemin Graph::DFS(int arrivee, int depart){
+ResultatChemin Graph::DFS(int depart, int arrivee) {
     this->depart = depart;
     this->arivee = arrivee;
     int current;
@@ -166,7 +166,6 @@ ResultatChemin Graph::DFS(int arrivee, int depart){
             if (!visited[i] && Mask[current][i] != INFINITY){
                 pile.push_back(i);
                 visited[i] = true;
-                resultat.chemin.push_back(i);
             }
         } 
 
