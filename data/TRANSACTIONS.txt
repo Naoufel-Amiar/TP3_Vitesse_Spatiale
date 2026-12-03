@@ -1,23 +1,9 @@
 #P ../data/PLANETES.txt
 #V ../data/VAISSEAUX.txt
 
-?1 Viper-MK3 Delta_1 Omega_6
-?2 Viper-MK3 Delta_1 Omega_6 ../Visualisation/resultats/distance_avant.txt
-?3 Viper-MK3 Delta_1 Omega_6 ../Visualisation/resultats/cout_avant.txt
-!S Viper-MK3 ../Visualisation/resultats/secteurs_avant.txt
-
-/ Delta Omega
-
-?1 Viper-MK3 Delta_1 Omega_6
-?2 Viper-MK3 Delta_1 Omega_6 ../Visualisation/resultats/distance_apres.txt
-?3 Viper-MK3 Delta_1 Omega_6 ../Visualisation/resultats/cout_apres.txt
-!S Viper-MK3 ../Visualisation/resultats/secteurs_apres.txt
-
-/ Delta Sigma
-
-?1 Viper-MK3 Delta_1 Omega_6
-?2 Viper-MK3 Delta_1 Omega_6 ../Visualisation/resultats/distance_conflits.txt
-?3 Viper-MK3 Delta_1 Omega_6 ../Visualisation/resultats/cout_conflits.txt
-!S Viper-MK3 ../Visualisation/resultats/secteurs_conflits.txt
+?1 SideWinder-MK1 Delta_1 Omega_6
+?2 SideWinder-MK1 Delta_1 Omega_6 ../Visualisation/resultats/distance_avant.txt
+?3 SideWinder-MK1 Delta_1 Omega_6 ../Visualisation/resultats/cout_avant.txt
+!S SideWinder-MK1 ../Visualisation/resultats/secteurs_avant.txt
 
 &

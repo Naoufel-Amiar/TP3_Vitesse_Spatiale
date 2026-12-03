@@ -22,6 +22,8 @@ CTestTestfile.cmake
 # RESULTATS DE SIMULATION
 /Visualisation/resultats/
 /Visualisation/chemin.txt
+/Visualisation/resultats/cout_avant.txt
+/Visualisation/resultats/distance_avant.txt
 
 # PYTHON
 __pycache__/
@@ -46,3 +48,4 @@ Desktop.ini
 *.bak
 *.swp
 *~
+Visualisation/resultats/cout_avant.txt
