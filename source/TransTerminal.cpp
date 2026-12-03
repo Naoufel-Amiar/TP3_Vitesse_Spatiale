@@ -446,6 +446,11 @@ void TransTerminal::commandeConflit(
 // COMMANDE !S : CALCUL DES SECTEURS
 // ==========================================
 
+
+// ==========================================
+// COMMANDE !S : CALCUL DES SECTEURS
+// ==========================================
+
 void TransTerminal::commandeSecteurs(
     const std::string& vaisseau,
     const std::string& fichier
@@ -456,25 +461,51 @@ void TransTerminal::commandeSecteurs(
     const Vaisseau& v =
         trouverVaisseau(vaisseau);
 
+    // Application de la capacite du vaisseau
+    // et des conflits actifs
     preparerGraphe(v, false);
+
+    // Calcul des secteurs avec la methode de Graph
+    std::vector<std::vector<int>> secteurs =
+        graph_->TrouverSecteur();
 
     std::cout << "\n[!S] Calcul des secteurs\n";
 
     std::cout << "Vaisseau : "
               << v.getModele() << '\n';
 
-    // TODO : Integrer CalculerSecteurs()
-    // lorsque la methode sera disponible
-    // dans la classe Graph.
+    std::cout << "Capacite : "
+              << v.getCapacite() << '\n';
 
-    if (!fichier.empty())
+    std::cout << "Nombre de secteurs : "
+              << secteurs.size() << '\n';
+
+    // Affichage des secteurs
+    for (std::size_t i = 0; i < secteurs.size(); i++)
     {
-        std::cout << "Fichier demande : "
-                  << fichier << '\n';
+        std::cout << "\nSecteur " << i + 1
+                  << " (" << secteurs[i].size()
+                  << " planete(s)) :\n";
+
+        for (int indice : secteurs[i])
+        {
+            std::cout << " - "
+                      << planetes_.at(indice).GetName()
+                      << '\n';
+        }
     }
 
-    std::cout << "Calcul des secteurs non implemente.\n";
+    // Exportation facultative des secteurs
+    if (!fichier.empty())
+    {
+        exporterSecteurs(
+            fichier,
+            v,
+            secteurs
+        );
+    }
 }
+
 
 // ==========================================
 // COMMANDE & : AFFICHAGE DES INFORMATIONS
