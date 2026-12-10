@@ -1,6 +1,7 @@
 #include "chargement.h"
 
 #include <fstream>
+#include <sstream>
 #include <stdexcept>
 
 // ==================== VAISSEAUX ====================
@@ -19,14 +20,20 @@ std::vector<Vaisseau> Chargement::chargerVaisseaux(
         );
     }
 
-    std::string modele;
-    double capacite;
+    std::string Line;
+    
+    while(std::getline(flux,Line)){
+        std::istringstream iss(Line);
+        std::string modele;
+        double capacite;
+        if(iss >> modele >> capacite){
+            double PrixLocation = 0.0;
+            iss >> PrixLocation;
 
-    while (flux >> modele >> capacite)
-    {
-        vaisseaux.emplace_back(modele, capacite);
+            vaisseaux.emplace_back(modele,capacite, PrixLocation);
+        }
+
     }
-
     return vaisseaux;
 }
 
