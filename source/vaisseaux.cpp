@@ -3,7 +3,7 @@
 
 // Constructeur par defaut
 Vaisseau::Vaisseau()
-    : modele(""), capacite(0.0)
+    : modele(""), capacite(0.0), PrixLocation(0.0)
 {
 }
 
