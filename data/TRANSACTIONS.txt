@@ -1,9 +1,12 @@
-#P ../data/PLANETES.txt
-#V ../data/VAISSEAUX.txt
-
-?1 SideWinder-MK1 Delta_1 Omega_6
-?2 SideWinder-MK1 Delta_1 Omega_6 ../Visualisation/resultats/distance_avant.txt
-?3 SideWinder-MK1 Delta_1 Omega_6 ../Visualisation/resultats/cout_avant.txt
-!S SideWinder-MK1 ../Visualisation/resultats/secteurs_avant.txt
-
+#P Planetes_20_nations.txt
+#V Vaisseaux_4.txt
+?4 Delta_1 Omega_1 0_location_sans_prix.txt
+#V Vaisseaux_4_location.txt
 &
+?4 Delta_1 Delta_2
+?4 Delta_4 Delta_5
+?4 Delta_1 Omega_1 1_location.txt
+/ Delta Sigma
+?4 Delta_1 Omega_1 2_location.txt
+/ Delta Omega
+?4 Delta_1 Omega_1 3_location.txt

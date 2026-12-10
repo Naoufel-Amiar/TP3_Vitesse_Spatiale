@@ -1,9 +1,4 @@
-Asp-Explorer 850
-Kralt-MK2 600
-Anaconda 1000
-Hauler 350
-Type-9-Heavy 450
-Eagle-MK2 150
-Viper-MK3 200
-Federal-Corvet 400
-SideWinder-MK1 100
+SUPP-ID75-P 75
+SUPP-ID100-WP 100
+VITT-MOD-Z150 150
+TURBO-TITAN-Y 250
