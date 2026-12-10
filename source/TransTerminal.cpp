@@ -1,5 +1,5 @@
 #include "TransTerminal.h"
-
+#include <limits>
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -377,6 +377,164 @@ void TransTerminal::commandeCalculerChemin(
             source,
             destination,
             resultat
+        );
+    }
+}
+
+// ==========================================
+// COMMANDE ?4 : MEILLEURE LOCATION
+// ==========================================
+
+void TransTerminal::commandeMeilleureLocation(
+    const std::string& source,
+    const std::string& destination,
+    const std::string& fichier
+)
+{
+    verifierChargement();
+
+    int depart = trouverPlanete(source);
+    int arrivee = trouverPlanete(destination);
+
+    const Vaisseau* meilleurVaisseau = nullptr;
+
+    ResultatChemin meilleurChemin;
+
+    double meilleurTotal =
+        std::numeric_limits<double>::infinity();
+
+    std::cout << "\n[?4] Meilleure location\n";
+
+    std::cout << "Depart : "
+              << source << '\n';
+
+    std::cout << "Arrivee : "
+              << destination << '\n';
+
+    std::cout << std::fixed
+              << std::setprecision(2);
+
+    // ======================================
+    // COMPARAISON DES VAISSEAUX
+    // ======================================
+
+    for (const Vaisseau& vaisseau : vaisseaux_)
+    {
+        // Application du cout, de la capacite
+        // et des conflits actifs
+        preparerGraphe(vaisseau, true);
+
+        // Recherche du trajet le moins cher
+        ResultatChemin resultat =
+            graph_->Dijkstra(depart, arrivee);
+
+        std::cout << "\nVaisseau : "
+                  << vaisseau.getModele() << '\n';
+
+        // Ignorer les vaisseaux sans route
+        if (!resultat.existe)
+        {
+            std::cout << "Aucune route disponible.\n";
+            continue;
+        }
+
+        // Calcul des couts
+        double carburant = resultat.poidsTotal;
+
+        double location = vaisseau.getPrixLocation();
+
+        double total = carburant + location;
+
+        std::cout << "Carburant : "
+                  << carburant << '\n';
+
+        std::cout << "Location : "
+                  << location << '\n';
+
+        std::cout << "Total : "
+                  << total << '\n';
+
+        // Sauvegarde du meilleur resultat
+        if (total < meilleurTotal)
+        {
+            meilleurTotal = total;
+
+            meilleurVaisseau = &vaisseau;
+
+            meilleurChemin = resultat;
+        }
+    }
+
+    // ======================================
+    // ABSENCE DE ROUTE
+    // ======================================
+
+    if (meilleurVaisseau == nullptr)
+    {
+        std::cout << "\nAucun vaisseau ne peut "
+                  << "effectuer ce trajet.\n";
+
+        return;
+    }
+
+    // ======================================
+    // CALCUL DE LA DISTANCE TOTALE
+    // ======================================
+
+    double distanceTotale = 0.0;
+
+    for (std::size_t i = 1;
+         i < meilleurChemin.chemin.size();
+         i++)
+    {
+        const Planetes& precedente =
+            planetes_.at(
+                meilleurChemin.chemin.at(i - 1)
+            );
+
+        const Planetes& actuelle =
+            planetes_.at(
+                meilleurChemin.chemin.at(i)
+            );
+
+        distanceTotale += std::hypot(
+            actuelle.GetX() - precedente.GetX(),
+            actuelle.GetY() - precedente.GetY()
+        );
+    }
+
+    // ======================================
+    // AFFICHAGE DU MEILLEUR VAISSEAU
+    // ======================================
+
+    std::cout << "\n===== MEILLEUR VAISSEAU =====\n";
+
+    meilleurVaisseau->afficher();
+
+    afficherChemin(meilleurChemin, 3);
+
+    std::cout << "Distance totale : "
+              << distanceTotale << '\n';
+
+    std::cout << "Cout du carburant : "
+              << meilleurChemin.poidsTotal << '\n';
+
+    std::cout << "Cout total avec location : "
+              << meilleurTotal << '\n';
+
+    // ======================================
+    // EXPORTATION FACULTATIVE
+    // ======================================
+
+    if (!fichier.empty())
+    {
+        exporterRoute(
+            fichier,
+            3,
+            *meilleurVaisseau,
+            source,
+            destination,
+            meilleurChemin
         );
     }
 }
@@ -791,6 +949,10 @@ void TransTerminal::exporterSecteurs(
 // ANALYSE D'UNE TRANSACTION
 // ==========================================
 
+// ==========================================
+// ANALYSE D'UNE TRANSACTION
+// ==========================================
+
 void TransTerminal::traiterLigne(
     const std::string& ligne
 )
@@ -859,7 +1021,6 @@ void TransTerminal::traiterLigne(
         }
 
         // Fichier facultatif pour ?2 et ?3
-
         if (operation != "?1")
         {
             flux >> std::ws;
@@ -893,6 +1054,40 @@ void TransTerminal::traiterLigne(
                 fichier
             );
         }
+    }
+
+    // ======================================
+    // COMMANDE ?4 : MEILLEURE LOCATION
+    // ======================================
+
+    else if (operation == "?4")
+    {
+        std::string source;
+        std::string destination;
+        std::string fichier;
+
+        if (!(flux >> source >> destination))
+        {
+            throw std::invalid_argument(
+                "Arguments manquants pour ?4."
+            );
+        }
+
+        // Fichier de sortie facultatif
+        flux >> std::ws;
+
+        if (!flux.eof())
+        {
+            flux >> fichier;
+        }
+
+        verifierFin(flux);
+
+        commandeMeilleureLocation(
+            source,
+            destination,
+            fichier
+        );
     }
 
     // ======================================
@@ -935,6 +1130,7 @@ void TransTerminal::traiterLigne(
             );
         }
 
+        // Fichier de sortie facultatif
         flux >> std::ws;
 
         if (!flux.eof())

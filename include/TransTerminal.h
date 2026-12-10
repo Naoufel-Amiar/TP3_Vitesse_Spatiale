@@ -122,6 +122,13 @@ private:
         const std::string& fichier
     );
 
+    // ?4
+    void commandeMeilleureLocation(
+        const std::string& source,
+        const std::string& destination,
+        const std::string& fichier
+    );
+
     // /
     void commandeConflit(
         const std::string& nation1,
