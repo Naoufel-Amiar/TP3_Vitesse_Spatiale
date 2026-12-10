@@ -8,8 +8,8 @@ Vaisseau::Vaisseau()
 }
 
 // Constructeur parametre
-Vaisseau::Vaisseau(const std::string& modele, double capacite)
-    : modele(modele), capacite(capacite)
+Vaisseau::Vaisseau(const std::string& modele, double capacite, double prixLocation)
+    : modele(modele), capacite(capacite), PrixLocation(prixLocation)
 {
 }
 
@@ -25,6 +25,11 @@ double Vaisseau::getCapacite() const
     return capacite;
 }
 
+double Vaisseau::getPrixLocation() const
+{
+    return PrixLocation;
+}
+
 // ==================== SETTERS ====================
 
 void Vaisseau::setModele(const std::string& modele)
@@ -35,6 +40,11 @@ void Vaisseau::setModele(const std::string& modele)
 void Vaisseau::setCapacite(double capacite)
 {
     this->capacite = capacite;
+}
+
+void Vaisseau::setPrixLocation(double prixLocation)
+{
+    this->PrixLocation = prixLocation;
 }
 
 // ==================== METHODES ====================
@@ -50,4 +60,5 @@ void Vaisseau::afficher() const
 {
     std::cout << "Modele : " << modele << std::endl;
     std::cout << "Capacite : " << capacite << std::endl;
+    std::cout << "Prix de location : "<< PrixLocation << std::endl;
 }
