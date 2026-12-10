@@ -1,12 +1,12 @@
-#P Planetes_20_nations.txt
-#V Vaisseaux_4.txt
-?4 Delta_1 Omega_1 0_location_sans_prix.txt
-#V Vaisseaux_4_location.txt
+#P ../data/Planetes_20_nations.txt
+#V ../data/Vaisseaux_4.txt
+?4 Delta_1 Omega_1 ../Visualisation/resultats/0_location_sans_prix.txt
+#V ../data/Vaisseaux_4_location.txt
 &
 ?4 Delta_1 Delta_2
 ?4 Delta_4 Delta_5
-?4 Delta_1 Omega_1 1_location.txt
+?4 Delta_1 Omega_1 ../Visualisation/resultats/1_location.txt
 / Delta Sigma
-?4 Delta_1 Omega_1 2_location.txt
+?4 Delta_1 Omega_1 ../Visualisation/resultats/2_location.txt
 / Delta Omega
-?4 Delta_1 Omega_1 3_location.txt
+?4 Delta_1 Omega_1 ../Visualisation/resultats/3_location.txt
