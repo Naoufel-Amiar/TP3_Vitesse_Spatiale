@@ -1,4 +1,3 @@
-
 #!/bin/bash
 
 set -e
@@ -38,6 +37,7 @@ fichiersAttendus=()
 
 if [ ! -f "$TRANSACTIONS" ]; then
     echo "ERREUR : Fichier de transactions introuvable."
+    echo "Chemin : $TRANSACTIONS"
     exit 1
 fi
 
@@ -56,6 +56,12 @@ do
             fi
             ;;
 
+        "?4")
+            if [ -n "$arg3" ]; then
+                fichiersAttendus+=("$arg3")
+            fi
+            ;;
+
         "!S")
             if [ -n "$arg2" ]; then
                 fichiersAttendus+=("$arg2")
@@ -68,6 +74,8 @@ done < <(sed 's/\r$//' "$TRANSACTIONS")
 
 if [ -z "$PLANETES" ] || [ ! -f "$PLANETES" ]; then
     echo "ERREUR : Fichier de planetes introuvable."
+    echo "Chemin recherche : $PLANETES"
+    echo "Dossier courant : $(pwd)"
     exit 1
 fi
 
@@ -79,6 +87,7 @@ echo "Nombre d'exports demandes : ${#fichiersAttendus[@]}"
 for fichier in "${fichiersAttendus[@]}"
 do
     case "$fichier" in
+
         ../Visualisation/resultats/*)
 
             if [ "$(dirname "$fichier")" = \
@@ -88,6 +97,7 @@ do
 
             fi
             ;;
+
     esac
 done
 
@@ -125,6 +135,7 @@ do
 
     fichiersTraites["$fichier"]=1
 
+    # Une transaction ?4 sans route ne genere pas de fichier
     if [ ! -f "$fichier" ]; then
         echo "[NON GENERE] $fichier"
         continue
@@ -134,15 +145,19 @@ do
 
     # Verification du type de fichier
     case "$type" in
+
         ROUTE\ *|SECTEURS\ *)
             ;;
+
         *)
             echo "[FORMAT INVALIDE] $fichier"
             continue
             ;;
+
     esac
 
     # Recuperation des informations du fichier
+
     planetes=$(sed -n 's/^PLANETES //p' "$fichier" | head -n 1)
 
     vaisseau=$(sed -n 's/^VAISSEAU //p' "$fichier" | head -n 1)
@@ -162,12 +177,14 @@ do
     fi
 
     # Identification unique du scenario
+
     cle=$(printf '%s\n%s\n%s\n' \
         "$planetes" \
         "$vaisseau" \
         "$conflits" | sha256sum | cut -d ' ' -f 1)
 
     # Creation du groupe si necessaire
+
     if [ -z "${groupesPlanetes[$cle]:-}" ]; then
 
         groupes+=("$cle")
@@ -182,6 +199,7 @@ do
     fi
 
     # Classement du resultat
+
     case "$type" in
 
         ROUTE\ *)
@@ -214,6 +232,7 @@ pids=()
 numeroCarte=0
 
 # Lancement d'une carte
+
 ouvrirCarte()
 {
     local fichierPlanetes="$1"
